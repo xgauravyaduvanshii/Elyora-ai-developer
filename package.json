@@ -1,0 +1,19 @@
+{
+  "name": "elyora-ai-developer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "cli",
+    "sdk",
+    "vps"
+  ],
+  "scripts": {
+    "build": "npm run build -w @elyora/sdk && npm run build -w @elyora/cli && npm run build -w @elyora/vps",
+    "typecheck": "npm run typecheck -w @elyora/sdk && npm run typecheck -w @elyora/cli && npm run typecheck -w @elyora/vps"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.25",
+    "typescript": "^5.6.0"
+  }
+}
