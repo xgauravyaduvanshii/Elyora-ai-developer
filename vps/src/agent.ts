@@ -107,8 +107,14 @@ export async function connectAgent({ once = false } = {}) {
   }
 
   let stopped = false;
+  let currentWs: WebSocket | null = null;
+  process.once("SIGINT", () => {
+    stopped = true;
+    currentWs?.close();
+  });
   const connect = async () => {
     const ws = new WebSocket(config.relayUrl!);
+    currentWs = ws;
     const send = (type: string, payload: unknown) => {
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify(envelope(config.machineId!, config.sessionToken!, type, payload)));
@@ -153,10 +159,6 @@ export async function connectAgent({ once = false } = {}) {
         .catch((error) => send("heartbeat", { error: error instanceof Error ? error.message : "metadata failed" }));
     }, 5_000);
     ws.on("close", () => clearInterval(heartbeat));
-    process.once("SIGINT", () => {
-      stopped = true;
-      ws.close();
-    });
     return ws;
   };
 
